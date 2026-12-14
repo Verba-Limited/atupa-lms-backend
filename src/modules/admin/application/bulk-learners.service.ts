@@ -158,10 +158,9 @@ function parseRow(
   if (!email) errors.push('Email is required');
   else if (!EMAIL.test(email)) errors.push('Email is not valid');
 
+  // Date of birth is optional; if given it must be a real past date.
   let dateOfBirth: Date | undefined;
-  if (!dob) {
-    errors.push('Date of birth is required (YYYY-MM-DD)');
-  } else {
+  if (dob) {
     dateOfBirth = new Date(dob);
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(dob) ||
