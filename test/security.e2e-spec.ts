@@ -43,13 +43,40 @@ describe('Security fixes (e2e)', () => {
         .http()
         .post('/api/v1/auth/register')
         .send({
-          email: uniqueEmail('l'),
+          email: uniqueEmail('t'),
+          password: 'Passw0rd!',
+          role: 'teacher',
+          firstName: 'Tunde',
+          lastName: 'Bello',
+          languageSpecializations: ['yoruba'],
+        })
+        .expect(400);
+      expect(res.body.message).toContain('phone');
+    });
+
+    it('lets learners sign up and log in without a date of birth', async () => {
+      const email = uniqueEmail('l');
+      const res = await ctx
+        .http()
+        .post('/api/v1/auth/register')
+        .send({
+          email,
           password: 'Passw0rd!',
           role: 'learner',
           firstName: 'Ada',
         })
-        .expect(400);
-      expect(res.body.message).toContain('dateOfBirth');
+        .expect(201);
+      await ctx
+        .http()
+        .patch('/api/v1/users/me')
+        .set({ Authorization: `Bearer ${res.body.data.accessToken}` })
+        .send({ lastName: 'Obi' })
+        .expect(200);
+      await ctx
+        .http()
+        .post('/api/v1/auth/login')
+        .send({ email, password: 'Passw0rd!' })
+        .expect(200);
     });
 
     it('rejects weak passwords and unknown fields', async () => {

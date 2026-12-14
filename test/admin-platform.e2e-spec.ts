@@ -572,7 +572,8 @@ describe('Admin platform (e2e)', () => {
       const good = [
         'firstName,lastName,email,dateOfBirth,preferredLanguageCode',
         `Chidi,Okeke,${emails[0]},2013-02-11,igbo`,
-        `"Amina, A.",Bello,${emails[1]},2012-09-30,hausa`,
+        // Date of birth is optional.
+        `"Amina, A.",Bello,${emails[1]},,hausa`,
       ].join('\n');
       const dry = await http()
         .post('/api/v1/admin/learners/bulk')

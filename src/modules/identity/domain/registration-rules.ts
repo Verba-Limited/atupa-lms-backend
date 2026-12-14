@@ -9,7 +9,7 @@ type ProfileField = keyof Pick<
 
 /** Required profile fields per role (PRD section 6). */
 export const REQUIRED_FIELDS_BY_ROLE: Record<UserRole, ProfileField[]> = {
-  [UserRole.LEARNER]: ['firstName', 'dateOfBirth'],
+  [UserRole.LEARNER]: ['firstName'],
   [UserRole.PARENT]: ['firstName'],
   [UserRole.TEACHER]: [
     'firstName',

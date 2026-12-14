@@ -82,8 +82,14 @@ describe('AuthService', () => {
   it('enforces required fields and unique email', async () => {
     const { service } = setup();
     await expect(
-      service.register({ ...learner, dateOfBirth: undefined }),
+      service.register({ ...learner, firstName: undefined }),
     ).rejects.toBeInstanceOf(ValidationError);
+    // Date of birth is optional for learners.
+    await service.register({
+      ...learner,
+      email: 'no-dob@atupa.test',
+      dateOfBirth: undefined,
+    });
     await service.register(learner);
     await expect(service.register(learner)).rejects.toBeInstanceOf(
       ConflictError,
