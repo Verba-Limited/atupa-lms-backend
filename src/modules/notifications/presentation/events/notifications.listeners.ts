@@ -14,6 +14,7 @@ import {
   QuizAttemptSubmitted,
   SubscriptionActivated,
   UserInvited,
+  UserRegistered,
 } from '../../../../shared/contracts/events';
 import { UserRole } from '../../../../shared/domain/user-role';
 import { CatalogQueryService } from '../../../catalog';
@@ -23,6 +24,16 @@ import { NotificationsService } from '../../application/notifications.service';
 import { NotificationType } from '../../domain/notification.entity';
 
 const OPTS = { promisify: true } as const;
+
+const WELCOME_NEXT_STEP: Record<string, string> = {
+  [UserRole.LEARNER]: 'Choose a language and start your first lesson.',
+  [UserRole.PARENT]:
+    'Ask your child for their link code to follow their learning.',
+  [UserRole.TEACHER]:
+    'Upload your ID or certificate so ATUPA can verify your account.',
+  [UserRole.SCHOOL_ADMIN]:
+    'Add your teachers and learners, and upload your registration certificate for verification.',
+};
 
 /** Inbound adapter: turns integration events into in-app and email notifications. */
 @Injectable()
@@ -51,6 +62,32 @@ export class NotificationsListeners {
           url: `${this.config.frontendUrl}/reset-password?token=${event.resetToken}`,
         },
         footnote: 'If you did not request this, you can ignore this email.',
+      }),
+    );
+  }
+
+  /** Confirms a new sign-up by email and in the app. */
+  @OnEvent(UserRegistered.NAME, OPTS)
+  async onUserRegistered(event: UserRegistered) {
+    const next = WELCOME_NEXT_STEP[event.role] ?? 'You can now log in.';
+    await this.notifications.notify([event.userId], {
+      type: NotificationType.WELCOME,
+      title: 'Welcome to ATUPA',
+      body: `Your account was created successfully. ${next}`,
+    });
+    await this.notifications.emailUsers([event.userId], (user) =>
+      renderEmail({
+        to: user.email,
+        subject: 'Welcome to ATUPA LMS: your account is ready',
+        greetingName: user.firstName,
+        paragraphs: [
+          'Your ATUPA account was created successfully.',
+          `Log in with this email address (${user.email}) on the ATUPA website or mobile app. One account works on both.`,
+          next,
+        ],
+        action: { label: 'Log in', url: `${this.config.frontendUrl}/login` },
+        footnote:
+          'If you did not create this account, you can ignore this email.',
       }),
     );
   }
