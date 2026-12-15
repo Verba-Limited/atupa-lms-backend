@@ -93,7 +93,10 @@ export class AuthService {
     const { password, ...profile } = input;
     assertRequiredFields(input.role, profile);
     if (await this.users.findByEmail(email)) {
-      throw new ConflictError('Email is already registered');
+      // One account per email, shared by the web and mobile apps.
+      throw new ConflictError(
+        'An account with this email already exists. Log in with it on the web or mobile app, or use "Forgot password" to set a new password.',
+      );
     }
     const user = await this.users.create({
       ...stripUndefined(profile),
