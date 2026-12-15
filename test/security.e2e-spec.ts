@@ -77,6 +77,18 @@ describe('Security fixes (e2e)', () => {
         .post('/api/v1/auth/login')
         .send({ email, password: 'Passw0rd!' })
         .expect(200);
+      // Registering again explains how to get back in.
+      const again = await ctx
+        .http()
+        .post('/api/v1/auth/register')
+        .send({
+          email,
+          password: 'Passw0rd!',
+          role: 'learner',
+          firstName: 'Ada',
+        })
+        .expect(409);
+      expect(again.body.message).toContain('Forgot password');
     });
 
     it('rejects weak passwords and unknown fields', async () => {
