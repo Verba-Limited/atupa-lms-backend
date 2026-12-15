@@ -66,6 +66,18 @@ describe('Security fixes (e2e)', () => {
           firstName: 'Ada',
         })
         .expect(201);
+      expect(res.body.message).toBe(
+        'Account created successfully. Welcome to ATUPA, Ada!',
+      );
+      const notes = await ctx
+        .http()
+        .get('/api/v1/notifications')
+        .set({ Authorization: `Bearer ${res.body.data.accessToken}` })
+        .expect(200);
+      expect(notes.body.data.items[0]).toMatchObject({
+        type: 'welcome',
+        title: 'Welcome to ATUPA',
+      });
       await ctx
         .http()
         .patch('/api/v1/users/me')

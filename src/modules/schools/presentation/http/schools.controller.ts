@@ -48,7 +48,10 @@ export class SchoolsController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
   async register(@Body() dto: RegisterSchoolDto) {
-    return ok(await this.schools.register(dto), 'School registered');
+    return ok(
+      await this.schools.register(dto),
+      'School registered successfully. Your admin account is ready.',
+    );
   }
 
   @ApiBearerAuth()

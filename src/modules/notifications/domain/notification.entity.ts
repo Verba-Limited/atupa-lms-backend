@@ -14,6 +14,7 @@ export enum NotificationType {
   CONTENT_REVIEW = 'content_review',
   SAFETY = 'safety',
   ADMIN_ALERT = 'admin_alert',
+  WELCOME = 'welcome',
 }
 
 export interface InAppNotification {

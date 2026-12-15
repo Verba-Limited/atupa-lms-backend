@@ -4,6 +4,7 @@ import type { EventBus } from '../../../shared/application/event-bus.port';
 import { EVENT_BUS } from '../../../shared/application/event-bus.port';
 import {
   SchoolMemberRemoved,
+  UserRegistered,
   VerificationDecided,
 } from '../../../shared/contracts/events';
 import {
@@ -94,6 +95,9 @@ export class SchoolsService {
       const updated = (await this.schools.update(school.id, {
         adminUserId: session.user.id,
       })) as School;
+      await this.events.publish(
+        new UserRegistered(session.user.id, session.user.role),
+      );
       return { school: updated, session };
     } catch (error) {
       await this.schools.delete(school.id);

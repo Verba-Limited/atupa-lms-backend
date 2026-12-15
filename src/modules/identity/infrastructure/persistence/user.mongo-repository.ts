@@ -15,7 +15,8 @@ import { UserRecord } from './user.schema';
 @Injectable()
 export class UserMongoRepository
   extends MongoCrudRepository<User>
-  implements UserRepository {
+  implements UserRepository
+{
   constructor(@InjectModel(UserRecord.name) model: Model<UserRecord>) {
     super(model);
   }

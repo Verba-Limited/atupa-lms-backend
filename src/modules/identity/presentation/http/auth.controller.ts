@@ -30,7 +30,11 @@ export class AuthController {
   @Throttle(AUTH_RATE_LIMIT)
   @Post('register')
   async register(@Body() dto: RegisterDto, @Ip() ip: string) {
-    return ok(await this.auth.register(dto, ip), 'Registered');
+    const session = await this.auth.register(dto, ip);
+    return ok(
+      session,
+      `Account created successfully. Welcome to ATUPA${session.user.firstName ? `, ${session.user.firstName}` : ''}!`,
+    );
   }
 
   @Public()
